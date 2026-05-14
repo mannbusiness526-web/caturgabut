@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#1a2a15">
+    <meta name="description" content="Game Catur Layar Penuh Premium by Fajar Holic - Main catur dengan pengalaman imersif">
+    <title>♜ Catur Fullscreen | Fajar Viral</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a472a 0%, #0a1a0f 100%);
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', system-ui, sans-serif;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        /* Efek background mewah */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 40%, rgba(255,215,150,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .fullscreen-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            background: linear-gradient(145deg, #4a3724, #2d2418);
+            padding: 20px 20px 25px 20px;
+            border-radius: 55px;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.6), inset 0 1px 3px rgba(255,255,200,0.2);
+            max-width: 95vmin;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .board-wrapper {
+            background: linear-gradient(135deg, #c9a87b, #b8926a);
+            padding: 12px;
+            border-radius: 28px;
+            box-shadow: inset 0 0 0 3px #f5e6c4, 0 15px 25px rgba(0,0,0,0.4);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.4);
+            cursor: pointer;
+            background-color: #f0d9b5;
+        }
+
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: linear-gradient(135deg, #2c241a, #1f1a12);
+            border-radius: 60px;
+            padding: 8px 18px;
+            box-shadow: inset 0 1px 2px rgba(255,255,200,0.1), 0 5px 12px rgba(0,0,0,0.3);
+        }
+
+        .turn-indicator {
+            background: linear-gradient(135deg, #5c4632, #3e2d1f);
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: inset 0 1px 2px rgba(255,255,200,0.2), 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .turn-text {
+            background: #1e2a1a;
+            padding: 5px 18px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f7e9c3;
+            text-shadow: 1px 1px 0 #0a0a0a;
+            min-width: 85px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .status {
+            background: rgba(0,0,0,0.8);
+            padding: 7px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            backdrop-filter: blur(4px);
+            color: #ffdd99;
+            flex: 1;
+            text-align: center;
+            font-family: monospace;
+            letter-spacing: 0.5px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #e8b86b, #d4a055);
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            padding: 8px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            color: #2d2418;
+            transition: all 0.12s ease;
+            box-shadow: 0 4px 0 #7a5a3a;
+            font-family: inherit;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #7a5a3a;
+        }
+
+        .credit-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .credit {
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #2b2219, #1e1811);
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            color: #ecd9b4;
+            box-shadow: inset 0 1px 1px rgba(255,255,200,0.1), 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .move-counter {
+            background: rgba(0,0,0,0.6);
+            border-radius: 40px;
+            padding: 5px 16px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #dccfaa;
+            font-family: monospace;
+        }
+
+        /* Tombol fullscreen */
+        .fullscreen-btn {
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(8px);
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            border: 1px solid rgba(255,215,150,0.4);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 550px) {
+            .game-wrapper {
+                padding: 12px 12px 18px 12px;
+            }
+            .turn-indicator {
+                padding: 4px 12px;
+            }
+            .turn-text {
+                font-size: 0.9rem;
+                padding: 3px 12px;
+                min-width: 70px;
+            }
+            button {
+                font-size: 0.8rem;
+                padding: 6px 16px;
+            }
+            .status {
+                font-size: 0.65rem;
+                padding: 5px 10px;
+            }
+            .credit {
+                font-size: 0.65rem;
+                padding: 4px 14px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .game-wrapper {
+                max-width: 650px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="fullscreen-container">
+    <div class="game-wrapper">
+        <div class="board-wrapper">
+            <canvas id="chessCanvas" width="560" height="560"></canvas>
+        </div>
+        <div class="info-panel">
+            <div class="turn-indicator">
+                <span>🎯</span>
+                <span class="turn-text" id="turnName">Putih</span>
+            </div>
+            <div class="status" id="gameStatus">♟️ PERMAINAN DIMULAI ♟️</div>
+            <button id="resetBtn">⟳ Reset</button>
+            <button id="fullscreenToggle" class="fullscreen-btn">⛶ Layar Penuh</button>
+        </div>
+        <div class="credit-area">
+            <div class="credit">👑 Created by: FAJAR VIRAL 👑</div>
+            <div class="move-counter" id="moveCounter">Langkah: 0</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ---------- KONFIGURASI CANVAS ----------
+        const canvas = document.getElementById('chessCanvas');
+        const ctx = canvas.getContext('2d');
+        let boardSize = 560;
+        let tileSize = boardSize / 8;
+        canvas.width = boardSize;
+        canvas.height = boardSize;
+        
+        // ---------- STATE PERMAINAN ----------
+        let board = Array(8).fill().map(() => Array(8).fill(null));
+        let turn = 'white';
+        let gameOver = false;
+        let winner = null;
+        let selectedRow = null;
+        let selectedCol = null;
+        let validMoves = [];
+        let moveCount = 0;
+        
+        // DOM Elements
+        const turnNameSpan = document.getElementById('turnName');
+        const gameStatusSpan = document.getElementById('gameStatus');
+        const moveCounterSpan = document.getElementById('moveCounter');
+        const resetBtn = document.getElementById('resetBtn');
+        const fullscreenToggle = document.getElementById('fullscreenToggle');
+        
+        // ---------- INISIALISASI PAPAN ----------
+        function initBoard() {
+            for(let i = 0; i < 8; i++) {
+                for(let j = 0; j < 8; j++) {
+                    board[i][j] = null;
+                }
+            }
+            // Pawns
+            for(let i = 0; i < 8; i++) {
+                board[1][i] = { piece: 'pawn', color: 'black' };
+                board[6][i] = { piece: 'pawn', color: 'white' };
+            }
+            // Major pieces
+            const majorPieces = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
+            for(let i = 0; i < 8; i++) {
+                board[0][i] = { piece: majorPieces[i], color: 'black' };
+                board[7][i] = { piece: majorPieces[i], color: 'white' };
+            }
+        }
+        
+        function resetGame() {
+            initBoard();
+            turn = 'white';
+            gameOver = false;
+            winner = null;
+            selectedRow = null;
+            selectedCol = null;
+            validMoves = [];
+            moveCount = 0;
+            updateUITurnDisplay();
+            gameStatusSpan.innerText = '♟️ PERMAINAN DIMULAI ♟️';
+            moveCounterSpan.innerText = 'Langkah: 0';
+            drawBoard();
+        }
+        
+        function updateUITurnDisplay() {
+            if(gameOver) {
+                if(winner === 'white') turnNameSpan.innerText = 'Putih (Menang)';
+                else if(winner === 'black') turnNameSpan.innerText = 'Hitam (Menang)';
+                else turnNameSpan.innerText = 'SERI';
+                return;
+            }
+            turnNameSpan.innerText = turn === 'white' ? 'Putih' : 'Hitam';
+        }
+        
+        // ---------- LOGIKA GERAKAN CATUR ----------
+        function isValidMoveByPiece(piece, color, fromRow, fromCol, toRow, toCol, boardState) {
+            const target = boardState[toRow][toCol];
+            if(target && target.color === color) return false;
+            
+            const deltaRow = toRow - fromRow;
+            const deltaCol = toCol - fromCol;
+            const absDeltaRow = Math.abs(deltaRow);
+            const absDeltaCol = Math.abs(deltaCol);
+            
+            function isClearLine(r1,c1,r2,c2) {
+                if(r1 === r2) {
+                    let step = c1 < c2 ? 1 : -1;
+                    for(let c = c1+step; c !== c2; c+=step) {
+                        if(boardState[r1][c]) return false;
+                    }
+                    return true;
+                }
+                if(c1 === c2) {
+                    let step = r1 < r2 ? 1 : -1;
+                    for(let r = r1+step; r !== r2; r+=step) {
+                        if(boardState[r][c1]) return false;
+                    }
+                    return true;
+                }
+                if(absDeltaRow === absDeltaCol) {
+                    let rowStep = deltaRow > 0 ? 1 : -1;
+                    let colStep = deltaCol > 0 ? 1 : -1;
+                    let r = r1 + rowStep, c = c1 + colStep;
+                    while(r !== r2 && c !== c2) {
+                        if(boardState[r][c]) return false;
+                        r += rowStep;
+                        c += colStep;
+                    }
+                    return true;
+                }
+                return false;
+            }
+            
+            switch(piece) {
+                case 'pawn':
+                    const direction = color === 'white' ? -1 : 1;
+                    const startRow = color === 'white' ? 6 : 1;
+                    if(deltaCol === 0 && deltaRow === direction && !target) return true;
+                    if(deltaCol === 0 && deltaRow === 2*direction && fromRow === startRow && !target && !boardState[fromRow+direction][fromCol]) return true;
+                    if(absDeltaRow === 1 && absDeltaCol === 1 && deltaRow === direction && target && target.color !== color) return true;
+                    return false;
+                case 'knight':
+                    return (absDeltaRow === 2 && absDeltaCol === 1) || (absDeltaRow === 1 && absDeltaCol === 2);
+                case 'bishop':
+                    return (absDeltaRow === absDeltaCol) && isClearLine(fromRow, fromCol, toRow, toCol);
+                case 'rook':
+                    return (fromRow === toRow || fromCol === toCol) && isClearLine(fromRow, fromCol, toRow, toCol);
+                case 'queen':
+                    return ((fromRow === toRow || fromCol === toCol) || (absDeltaRow === absDeltaCol)) && isClearLine(fromRow, fromCol, toRow, toCol);
+                case 'king':
+                    return (absDeltaRow <= 1 && absDeltaCol <= 1);
+                default: return false;
+            }
+        }
+        
+        function getRawMovesForPiece(row, col, boardState) {
+            const pieceObj = boardState[row][col];
+            if(!pieceObj) return [];
+            const moves = [];
+            for(let i = 0; i < 8; i++) {
+                for(let j = 0; j < 8; j++) {
+                    if(row === i && col === j) continue;
+                    if(isValidMoveByPiece(pieceObj.piece, pieceObj.color, row, col, i, j, boardState)) {
+                        moves.push({row: i, col: j});
+                    }
+                }
+            }
+            return moves;
+        }
+        
+        function isKingInCheck(color, boardState) {
+            let kingPos = null;
+            for(let i = 0; i < 8; i++) {
+                for(let j = 0; j < 8; j++) {
+                    const p = boardState[i][j];
+                    if(p && p.piece === 'king' && p.color === color) {
+                        kingPos = {row: i, col: j};
+                        break;
+                    }
+                }
+            }
+            if(!kingPos) return false;
+            const opponentColor = color === 'white' ? 'black' : 'white';
+            for(let i = 0; i < 8; i++) {
+                for(let j = 0; j < 8; j++) {
+                    const p = boardState[i][j];
+                    if(p && p.color === opponentColor) {
+                        if(isValidMoveByPiece(p.piece, opponentColor, i, j, kingPos.row, kingPos.col, boardState)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+        
+        function isMoveSafe(color, fromRow, fromCol, toRow, toCol, boardState) {
+            const cloned = copyBoard(boardState);
+            const movingPiece = cloned[fromRow][fromCol];
+            if(!movingPiece) return true;
+            cloned[toRow][toCol] = movingPiece;
+            cloned[fromRow][fromCol] = null;
+            return !isKingInCheck(color, cloned);
+        }
+        
+        function getSafeMovesForPiece(row, col, boardState, currentTurnColor) {
+            const piece = boardState[row][col];
+            if(!piece || piece.color !== currentTurnColor) return [];
+            const rawMoves = getRawMovesForPiece(row, col, boardState);
+            const safe = [];
+            for(const mv of rawMoves) {
+                if(isMoveSafe(currentTurnColor, row, col, mv.row, mv.col, boardState)) {
+                    safe.push(mv);
+                }
+            }
+            return safe;
+        }
+        
+        function hasAnyLegalMove(color, boardState) {
+            for(let i = 0; i < 8; i++) {
+                for(let j = 0; j < 8; j++) {
+                    const p = boardState[i][j];
+                    if(p && p.color === color) {
+                        const moves = getSafeMovesForPiece(i, j, boardState, color);
+                        if(moves.length > 0) return true;
+                    }
+                }
+            }
+            return false;
+        }
+        
+        function updateGameStatus() {
+            if(gameOver) return;
+            const kingInCheck = isKingInCheck(turn, board);
+            const hasLegal = hasAnyLegalMove(turn, board);
+            
+            if(!hasLegal) {
+                if(kingInCheck) {
+                    gameOver = true;
+                    winner = turn === 'white' ? 'black' : 'white';
+                    const winnerName = winner === 'white' ? 'PUTIH MENANG!' : 'HITAM MENANG!';
+                    gameStatusSpan.innerText = `🏆 SKAKMAT! ${winnerName} 🏆`;
+                } else {
+                    gameOver = true;
+                    winner = null;
+                    gameStatusSpan.innerText = '♟️ STALEMATE - SERI! ♟️';
+                }
+                updateUITurnDisplay();
+                drawBoard();
+                return;
+            }
+            
+            if(kingInCheck) {
+                gameStatusSpan.innerHTML = `⚡ SKAK! ${turn === 'white' ? 'PUTIH' : 'HITAM'} TERANCAM! ⚡`;
+            } else {
+                gameStatusSpan.innerText = '♟️ PERMAINAN AKTIF ♟️';
+            }
+            updateUITurnDisplay();
+            drawBoard();
+        }
+        
+        function tryMove(fromRow, fromCol, toRow, toCol) {
+            if(gameOver) return false;
+            const pieceObj = board[fromRow][fromCol];
+            if(!pieceObj || pieceObj.color !== turn) return false;
+            
+            const safeMoves = getSafeMovesForPiece(fromRow, fromCol, board, turn);
+            const isValidTarget = safeMoves.some(mv => mv.row === toRow && mv.col === toCol);
+            if(!isValidTarget) return false;
+            
+            // Eksekusi langkah
+            board[toRow][toCol] = pieceObj;
+            board[fromRow][fromCol] = null;
+            
+            // Promosi pion otomatis jadi ratu
+            const promoted = board[toRow][toCol];
+            if(promoted && promoted.piece === 'pawn') {
+                if((promoted.color === 'white' && toRow === 0) || (promoted.color === 'black' && toRow === 7)) {
+                    board[toRow][toCol] = { piece: 'queen', color: promoted.color };
+                }
+            }
+            
+            turn = turn === 'white' ? 'black' : 'white';
+            moveCount++;
+            moveCounterSpan.innerText = `Langkah: ${moveCount}`;
+            
+            selectedRow = null;
+            selectedCol = null;
+            validMoves = [];
+            
+            updateGameStatus();
+            drawBoard();
+            return true;
+        }
+        
+        function copyBoard(boardState) {
+            const newBoard = Array(8).fill().map(() => Array(8).fill(null));
+            for(let i = 0; i < 8; i++) {
+                for(let j = 0; j < 8; j++) {
+                    if(boardState[i][j]) {
+                        newBoard[i][j] = { ...boardState[i][j] };
+                    }
+                }
+            }
+            return newBoard;
+        }
+        
+        // ---------- RENDER GRAFIS ----------
+        function drawBoard() {
+            for(let row = 0; row < 8; row++) {
+                for(let col = 0; col < 8; col++) {
+                    const isLight = (row + col) % 2 === 0;
+                    let fillColor = isLight ? '#f0d9b5' : '#b58863';
+                    
+                    if(selectedRow === row && selectedCol === col) {
+                        fillColor = '#b8e06e';
+                    } else if(validMoves.some(mv => mv.row === row && mv.col === col)) {
+                        fillColor = '#7fb85c';
+                    }
+                    
+                    ctx.fillStyle = fillColor;
+                    ctx.fillRect(col * tileSize, row * tileSize, tileSize, tileSize);
+                    
+                    ctx.strokeStyle = '#9c7a54';
+                    ctx.lineWidth = 0.6;
+                    ctx.strokeRect(col * tileSize, row * tileSize, tileSize, tileSize);
+                    
+                    const piece = board[row][col];
+                    if(piece) {
+                        drawChessPiece(piece, col * tileSize, row * tileSize);
+                    }
+                }
+            }
+            
+            if(gameOver) {
+                ctx.globalAlpha = 0.88;
+                ctx.fillStyle = '#0f1a0c';
+                ctx.fillRect(0, 0, boardSize, boardSize);
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = '#fcf3cf';
+                ctx.font = `bold ${Math.floor(boardSize/14)}px 'Segoe UI', system-ui`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                let message = '';
+                if(winner === 'white') message = '🏆 PUTIH MENANG! 🏆';
+                else if(winner === 'black') message = '🏆 HITAM MENANG! 🏆';
+                else message = '🤝 SERI (STALEMATE) 🤝';
+                ctx.fillText(message, boardSize/2, boardSize/2 - 15);
+                ctx.font = `${Math.floor(boardSize/22)}px monospace`;
+                ctx.fillStyle = '#efdcb0';
+                ctx.fillText('Tekan RESET untuk bermain lagi', boardSize/2, boardSize/2 + 35);
+            }
+        }
+        
+        function drawChessPiece(piece, x, y) {
+            const symbols = {
+                king:   { white: '♔', black: '♚' },
+                queen:  { white: '♕', black: '♛' },
+                rook:   { white: '♖', black: '♜' },
+                bishop: { white: '♗', black: '♝' },
+                knight: { white: '♘', black: '♞' },
+                pawn:   { white: '♙', black: '♟' }
+            };
+            const symbol = symbols[piece.piece]?.[piece.color] || '?';
+            const fontSize = tileSize * 0.58;
+            ctx.font = `500 ${fontSize}px 'Segoe UI', 'Noto Sans', 'Arial'`;
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = piece.color === 'white' ? '#2f2a1f' : '#e2d5b6';
+            ctx.fillText(symbol, x + tileSize * 0.22, y + tileSize * 0.78);
+            ctx.fillStyle = piece.color === 'white' ? '#ffffff' : '#19140c';
+            ctx.fillText(symbol, x + tileSize * 0.2, y + tileSize * 0.76);
+        }
+        
+        // ---------- INTERAKSI (TOUCH & MOUSE) ----------
+        function handleInteraction(clientX, clientY) {
+            if(gameOver) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let canvasX = (clientX - rect.left) * scaleX;
+            let canvasY = (clientY - rect.top) * scaleY;
+            if(canvasX < 0 || canvasY < 0) return;
+            const col = Math.floor(canvasX / tileSize);
+            const row = Math.floor(canvasY / tileSize);
+            if(row < 0 || row >= 8 || col < 0 || col >= 8) return;
+            
+            if(selectedRow !== null && selectedCol !== null) {
+                const isValid = validMoves.some(mv => mv.row === row && mv.col === col);
+                if(isValid) {
+                    tryMove(selectedRow, selectedCol, row, col);
+                } else {
+                    const clickedPiece = board[row][col];
+                    if(clickedPiece && clickedPiece.color === turn) {
+                        selectedRow = row;
+                        selectedCol = col;
+                        validMoves = getSafeMovesForPiece(selectedRow, selectedCol, board, turn);
+                    } else {
+                        selectedRow = null;
+                        selectedCol = null;
+                        validMoves = [];
+                    }
+                }
+                drawBoard();
+            } else {
+                const clickedPiece = board[row][col];
+                if(clickedPiece && clickedPiece.color === turn) {
+                    selectedRow = row;
+                    selectedCol = col;
+                    validMoves = getSafeMovesForPiece(selectedRow, selectedCol, board, turn);
+                    drawBoard();
+                }
+            }
+        }
+        
+        function onCanvasClick(e) {
+            e.preventDefault();
+            let clientX, clientY;
+            if(e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            handleInteraction(clientX, clientY);
+        }
+        
+        canvas.addEventListener('click', onCanvasClick);
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            handleInteraction(touch.clientX, touch.clientY);
+        }, { passive: false });
+        
+        resetBtn.addEventListener('click', () => {
+            resetGame();
+            drawBoard();
+        });
+        
+        // ---------- FULLSCREEN MODE (LAYAR PENUH) ----------
+        function toggleFullscreen() {
+            const elem = document.documentElement;
+            if (!document.fullscreenElement) {
+                elem.requestFullscreen().catch(err => {
+                    console.warn(`Gagal fullscreen: ${err.message}`);
+                });
+                fullscreenToggle.textContent = '✕ Keluar';
+            } else {
+                document.exitFullscreen();
+                fullscreenToggle.textContent = '⛶ Layar Penuh';
+            }
+        }
+        
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                fullscreenToggle.textContent = '✕ Keluar';
+            } else {
+                fullscreenToggle.textContent = '⛶ Layar Penuh';
+            }
+        });
+        
+        fullscreenToggle.addEventListener('click', toggleFullscreen);
+        
+        // ---------- START GAME ----------
+        initBoard();
+        resetGame();
+        drawBoard();
+    })();
+</script>
+</body>
+</html>
+```
